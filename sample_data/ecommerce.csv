@@ -1,0 +1,11 @@
+Order_ID,Region,Category,Product,Sales,Profit,Quantity
+1001,North,Electronics,Laptop,55000,8000,2
+1002,South,Fashion,Shirt,2200,500,4
+1003,East,Home,Chair,8500,1200,2
+1004,West,Electronics,Monitor,18000,3500,3
+1005,North,Sports,Cricket Bat,3200,600,2
+1006,South,Fashion,Jeans,2800,700,3
+1007,East,Home,Table,12000,2200,1
+1008,West,Beauty,Face Cream,1500,300,5
+1009,North,Electronics,Mouse,1200,250,6
+1010,South,Sports,Football,1800,350,4

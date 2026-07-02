@@ -1,0 +1,150 @@
+import pandas as pd
+import plotly.express as px
+
+
+def apply_aggregation(df, x, y, aggregation):
+    if aggregation == "avg":
+        return df.groupby(x)[y].mean().reset_index()
+    elif aggregation == "count":
+        return df.groupby(x)[y].count().reset_index()
+    elif aggregation == "min":
+        return df.groupby(x)[y].min().reset_index()
+    elif aggregation == "max":
+        return df.groupby(x)[y].max().reset_index()
+    elif aggregation == "median":
+        return df.groupby(x)[y].median().reset_index()
+    else:
+        return df.groupby(x)[y].sum().reset_index()
+
+
+def add_reference_lines(fig, source_df, y, reference_lines):
+    if not reference_lines:
+        return fig
+
+    if y not in source_df.columns:
+        return fig
+
+    for ref in reference_lines:
+        ref_type = ref.get("type")
+        label = ref.get("label", ref_type)
+        value = ref.get("value")
+
+        if ref_type == "average":
+            value = source_df[y].mean()
+            label = label or "Average"
+
+        elif ref_type == "max":
+            value = source_df[y].max()
+            label = label or "Max"
+
+        elif ref_type == "min":
+            value = source_df[y].min()
+            label = label or "Min"
+
+        elif ref_type in ["target", "benchmark", "goal", "threshold", "baseline"]:
+            if value is None:
+                continue
+
+        else:
+            continue
+
+        fig.add_hline(
+            y=value,
+            line_dash="dash",
+            annotation_text=f"{label}: {round(value, 2)}",
+            annotation_position="top left"
+        )
+
+    return fig
+
+
+def create_chart(df, chart):
+    chart_type = chart.get("type", "Bar Chart")
+    x = chart.get("x")
+    y = chart.get("y")
+    title = chart.get("title", f"{y} by {x}")
+    aggregation = chart.get("aggregation", "sum")
+    group_by = chart.get("group_by")
+    reference_lines = chart.get("reference_lines", [])
+
+    if not x or not y:
+        return px.scatter(title="Invalid chart configuration")
+
+    if x not in df.columns or y not in df.columns:
+        return px.scatter(title="Invalid chart columns")
+
+    if chart_type == "Line Chart":
+        temp_df = df.copy()
+        converted_dates = pd.to_datetime(temp_df[x], errors="coerce")
+
+        if converted_dates.notna().sum() > len(temp_df) * 0.7:
+            temp_df[x] = converted_dates
+            temp_df = temp_df.dropna(subset=[x])
+
+            if group_by and group_by in temp_df.columns:
+                trend_df = (
+                    temp_df
+                    .groupby([x, group_by])[y]
+                    .sum()
+                    .reset_index()
+                    .sort_values(by=x)
+                )
+
+                fig = px.line(
+                    trend_df,
+                    x=x,
+                    y=y,
+                    color=group_by,
+                    title=title
+                )
+
+                return add_reference_lines(fig, trend_df, y, reference_lines)
+
+            trend_df = (
+                temp_df
+                .groupby(x)[y]
+                .sum()
+                .reset_index()
+                .sort_values(by=x)
+            )
+
+            fig = px.line(trend_df, x=x, y=y, title=title)
+            return add_reference_lines(fig, trend_df, y, reference_lines)
+
+    grouped_df = apply_aggregation(df, x, y, aggregation)
+    grouped_df = grouped_df.sort_values(by=y, ascending=False)
+
+    if chart_type == "Bar Chart":
+        if group_by and group_by in df.columns:
+            grouped_df = (
+                df.groupby([x, group_by])[y]
+                .sum()
+                .reset_index()
+            )
+
+            fig = px.bar(
+                grouped_df,
+                x=x,
+                y=y,
+                color=group_by,
+                title=title
+            )
+        else:
+            fig = px.bar(grouped_df, x=x, y=y, title=title)
+
+        return add_reference_lines(fig, grouped_df, y, reference_lines)
+
+    if chart_type == "Pie Chart":
+        fig = px.pie(grouped_df, names=x, values=y, title=title)
+        return fig
+
+    if chart_type == "Line Chart":
+        fig = px.line(grouped_df, x=x, y=y, title=title)
+        return add_reference_lines(fig, grouped_df, y, reference_lines)
+
+    if chart_type == "Scatter Plot":
+        fig = px.scatter(df, x=x, y=y, title=title)
+        return add_reference_lines(fig, df, y, reference_lines)
+
+    fig = px.bar(grouped_df, x=x, y=y, title=title)
+    return add_reference_lines(fig, grouped_df, y, reference_lines)

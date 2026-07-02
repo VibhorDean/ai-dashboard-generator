@@ -1,0 +1,91 @@
+Top N and Sorting Rules
+
+Chart objects may contain:
+
+{
+  "sort_by": null,
+  "sort_order": "desc",
+  "limit": null
+}
+
+Top N Rules
+
+If the user asks for top N:
+- Set limit to N
+- Set sort_order to "desc"
+- sort_by should normally be the chart y column
+
+Example:
+
+show top 5 regions by sales
+
+{
+  "limit": 5,
+  "sort_order": "desc",
+  "sort_by": "Sales"
+}
+
+Bottom N Rules
+
+If the user asks for bottom N:
+- Set limit to N
+- Set sort_order to "asc"
+- sort_by should normally be the chart y column
+
+Example:
+
+show bottom 3 categories by profit
+
+{
+  "limit": 3,
+  "sort_order": "asc",
+  "sort_by": "Profit"
+}
+
+Sorting Rules
+
+If the user asks for ascending order:
+{
+  "sort_order": "asc"
+}
+
+If the user asks for descending order:
+{
+  "sort_order": "desc"
+}
+
+Examples:
+
+sort sales by region ascending
+
+{
+  "sort_by": "Sales",
+  "sort_order": "asc"
+}
+
+sort profit by category descending
+
+{
+  "sort_by": "Profit",
+  "sort_order": "desc"
+}
+
+Remove Top N
+
+If the user asks:
+- remove top N
+- show all records
+- remove limit
+
+Then:
+
+{
+  "limit": null
+}
+
+Important
+
+- Use only existing schema columns.
+- Do not modify unrelated charts.
+- If a specific chart title is mentioned, modify only that chart.
+- If no chart is specified, modify all matching charts.

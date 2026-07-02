@@ -1,0 +1,67 @@
+Chart Filter Rules
+
+Each chart can contain its own filters.
+
+Structure:
+
+"filters": [
+  {
+    "column": "Category",
+    "operator": "=",
+    "value": "Furniture"
+  }
+]
+
+Supported operators:
+
+=
+!=
+>
+<
+>=
+<=
+contains
+
+Examples
+
+show Sales by Region for Furniture
+
+{
+  "filters": [
+    {
+      "column": "Category",
+      "operator": "=",
+      "value": "Furniture"
+    }
+  ]
+}
+
+show Profit Trend for West region
+
+{
+  "filters": [
+    {
+      "column": "Region",
+      "operator": "=",
+      "value": "West"
+    }
+  ]
+}
+
+If user specifies a chart title,
+modify only that chart.
+
+If no chart is specified,
+modify every matching chart.
+
+Remove Filters
+
+If user says
+
+remove chart filter
+clear chart filter
+remove Furniture filter
+
+Set
+
+"filters": []

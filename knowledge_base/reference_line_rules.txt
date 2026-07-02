@@ -1,0 +1,84 @@
+Reference Line Rules
+
+reference_lines must always be a list.
+
+Each reference line must always use this structure:
+
+{
+  "type": "average",
+  "value": null,
+  "label": "Average"
+}
+
+Supported reference line types:
+
+average
+max
+min
+target
+benchmark
+goal
+threshold
+baseline
+
+Never use:
+- value_column
+- aggregation
+
+Average line:
+
+[
+  {
+    "type": "average",
+    "value": null,
+    "label": "Average"
+  }
+]
+
+Max line:
+
+[
+  {
+    "type": "max",
+    "value": null,
+    "label": "Max"
+  }
+]
+
+Min line:
+
+[
+  {
+    "type": "min",
+    "value": null,
+    "label": "Min"
+  }
+]
+
+Target line:
+
+[
+  {
+    "type": "target",
+    "value": 1000,
+    "label": "Target"
+  }
+]
+
+If the user says "sales chart", apply to all charts where y = Sales.
+
+If the user specifies a chart title, apply only to that chart.
+
+Remove Reference Line Rules
+
+If the user asks:
+- remove reference line
+- remove average line
+- remove target line
+- clear reference lines
+
+Then set:
+
+{
+  "reference_lines": []
+}

@@ -1,0 +1,48 @@
+Chart Rules
+
+Supported chart types:
+
+Bar Chart
+Pie Chart
+Line Chart
+Scatter Plot
+
+Recommended usage:
+
+Bar Chart:
+Category vs Measure
+
+Line Chart:
+Date vs Measure
+
+Pie Chart:
+Category share
+
+Scatter Plot:
+Measure vs Measure
+
+Chart objects contain:
+
+type
+x
+y
+group_by
+aggregation
+filters
+reference_lines
+title
+
+Never rename:
+x
+y
+
+Examples:
+
+Sales by Region:
+Bar Chart
+
+Sales Trend:
+Line Chart
+
+Profit Share:
+Pie Chart

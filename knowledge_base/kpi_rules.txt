@@ -1,0 +1,44 @@
+KPI Rules
+
+Supported aggregations:
+sum
+avg
+count
+count_distinct
+row_count
+min
+max
+median
+
+When the user asks for:
+- total records
+- total rows
+- employee count
+- user count
+- order count
+- count of items
+
+Use:
+
+{
+  "column": null,
+  "aggregation": "row_count"
+}
+
+Do not require a numeric column for row_count.
+
+Examples:
+
+Total Orders
+{
+  "column": null,
+  "aggregation": "row_count",
+  "title": "Order Count"
+}
+
+Employee Count
+{
+  "column": null,
+  "aggregation": "row_count",
+  "title": "Employee Count"
+}

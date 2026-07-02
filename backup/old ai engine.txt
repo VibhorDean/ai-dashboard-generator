@@ -1,0 +1,92 @@
+def normalize_text(text):
+    return str(text).lower().replace("_", " ").strip()
+
+
+def chart_matches_target(chart, target):
+    if not target:
+        return True
+
+    chart_text = " ".join([
+        normalize_text(chart.get("title", "")),
+        normalize_text(chart.get("type", "")),
+        normalize_text(chart.get("x", "")),
+        normalize_text(chart.get("y", "")),
+        normalize_text(chart.get("group_by", ""))
+    ])
+
+    target_text = normalize_text(target)
+
+    return all(word in chart_text for word in target_text.split())
+
+
+def apply_dashboard_action(action, dashboard_plan):
+    action_type = action.get("action")
+
+    if action_type == "change_chart_type":
+        target = action.get("target", "")
+        new_type = action.get("new_type")
+
+        for chart in dashboard_plan["charts"]:
+            if chart_matches_target(chart, target):
+                chart["type"] = new_type
+
+    if action_type == "remove_charts":
+        target = action.get("target", "")
+
+        dashboard_plan["charts"] = [
+            chart for chart in dashboard_plan["charts"]
+            if not chart_matches_target(chart, target)
+        ]
+
+    return dashboard_plan
+
+
+def command_to_action(command):
+    command = normalize_text(command)
+
+    chart_types = {
+        "pie": "Pie Chart",
+        "bar": "Bar Chart",
+        "line": "Line Chart",
+        "scatter": "Scatter Plot"
+    }
+
+    for keyword, chart_type in chart_types.items():
+        if keyword in command:
+            target = command
+
+            for remove_word in [
+                "change", "convert", "make", "turn",
+                "to", "into", keyword, "chart", "charts"
+            ]:
+                target = target.replace(remove_word, "")
+
+            target = target.strip()
+
+            return {
+                "action": "change_chart_type",
+                "target": target,
+                "new_type": chart_type
+            }
+
+    if "remove" in command or "delete" in command:
+        target = command.replace("remove", "").replace("delete", "").strip()
+
+        return {
+            "action": "remove_charts",
+            "target": target
+        }
+
+    return {
+        "action": "unknown",
+        "raw_command": command
+    }
+
+
+def process_dashboard_command(command, dashboard_plan):
+    action = command_to_action(command)
+
+    if action["action"] == "unknown":
+        return dashboard_plan
+
+    return apply_dashboard_action(action, dashboard_plan)

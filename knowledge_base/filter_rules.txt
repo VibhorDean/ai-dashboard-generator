@@ -1,0 +1,24 @@
+Filter Rules
+
+Supported filter types:
+
+categorical
+date_range
+
+Date columns:
+type = date_range
+
+Category columns:
+type = categorical
+
+Flag columns:
+type = categorical
+
+Never create unsupported filter types.
+
+Users can:
+- add filters
+- remove filters
+- modify filters
+
+Use only columns that exist in the schema.
